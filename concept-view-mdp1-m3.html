@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concept view · MDP1 · M3 in simulation</title><style>
+:root { --yellow:#ffcc05; --blue:#0072ce; --gray:#75818a; --light:#f2f3f4; --line:#c9cdd0;
+  --green:#2b8a3e; --amber:#e36f00; --red:#c8102e; --slate:#7a858e; }
+* { box-sizing:border-box; }
+body { margin:0; color:#111; font:13px "Arial Narrow",Arial,sans-serif;
+  -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+main { max-width:1600px; margin:auto; padding:24px; }
+h1 { margin:0; font-size:clamp(28px,3vw,40px); font-weight:400; text-transform:uppercase; letter-spacing:.05em; }
+h3 { margin:0; font-size:12px; text-transform:uppercase; }
+p { margin:0; }
+a { color:#006dcd; font-weight:700; }
+.muted { color:#66727d; }
+.subtitle { font-weight:700; color:var(--gray); font-size:19px; margin:6px 0 14px; }
+.topline { display:flex; justify-content:space-between; gap:20px; align-items:flex-end; }
+.label { background:var(--yellow); padding:8px 36px; font-weight:bold; white-space:nowrap; text-transform:uppercase;
+  margin-bottom:14px; }
+nav { display:flex; gap:20px; margin:0 0 14px; flex-wrap:wrap; }
+.strip { display:flex; background:#000; color:#fff; margin-bottom:8px; }
+.strip > div { flex:1 1 0; min-width:0; padding:10px 14px; font-weight:bold; font-size:15px; }
+.strip small { display:block; font-size:9px; color:var(--line); text-transform:uppercase; letter-spacing:.04em;
+  margin-bottom:3px; }
+.strip .condition { flex:0 0 19%; text-align:center; font-size:17px; }
+.strip .condition span { font-size:12px; margin-right:6px; }
+.strip .condition small { color:#fff; margin:3px 0 0; text-transform:none; font-weight:normal; }
+.c-red { background:var(--red); } .c-amber { background:var(--amber); }
+.c-green { background:var(--green); } .c-none { background:var(--slate); }
+.panels { display:grid; grid-template-columns:minmax(0,2.3fr) repeat(3,minmax(0,1fr)); gap:8px; margin-bottom:8px; }
+.panel { background:var(--light); }
+.panel h3 { background:var(--slate); color:#fff; padding:7px 10px; }
+.panel h3 span { margin-left:6px; font-weight:normal; }
+.panel.open h3 { background:var(--amber); }
+.panel.risks { border:1px dashed var(--gray); }
+.panel .body { padding:8px 10px; }
+.panel.criteria { background:#fff; border:1px solid var(--gray); padding:8px 10px; }
+.panel.criteria h3 { background:none; color:#5b6670; padding:0 0 6px; }
+.panel.criteria h3 span { margin:0; text-transform:none; }
+.panel ol { margin:0; padding-left:18px; line-height:1.35; }
+.entry { margin-bottom:8px; }
+.entry b, .entry span { display:block; }
+.entry .detail { color:#b85700; font-weight:bold; }
+.panel.risks .entry .detail { color:#5b6670; }
+.entry .sub, .more { color:#66727d; font-style:italic; font-size:11px; }
+.lanes { display:flex; gap:6px; margin-bottom:8px; }
+.lanes .head { flex:0 0 auto; display:flex; align-items:center; background:#000; color:#fff; font-weight:bold;
+  font-size:10px; padding:0 16px; text-transform:uppercase; }
+.lane { flex:1 1 0; min-width:0; background:var(--light); border-left:10px solid var(--slate); padding:6px 10px; }
+.lane small { display:block; color:#66727d; margin-top:2px; }
+.lane .cond { margin-left:6px; font-weight:bold; color:#5b6670; }
+.l-red { border-left-color:var(--red); } .l-red .cond { color:var(--red); }
+.l-amber { border-left-color:var(--amber); } .l-amber .cond { color:#b85700; }
+.l-green { border-left-color:var(--green); } .l-green .cond { color:var(--green); }
+.table-wrap { overflow-x:auto; }
+table { width:100%; min-width:1100px; border-collapse:collapse; table-layout:fixed; text-align:left; }
+th { background:#000; color:var(--yellow); font-size:10px; text-transform:uppercase; padding:8px 6px; }
+tbody td { border:1px solid var(--line); padding:2px 6px; height:26px; overflow:hidden; text-overflow:ellipsis; }
+td.lane-key { font-weight:bold; }
+td.feature small { color:#66727d; margin-left:4px; text-transform:uppercase; }
+td.c { text-align:center; font-weight:bold; color:var(--blue); }
+td.status { color:#fff; font-weight:bold; font-size:11px; text-align:center; text-transform:uppercase; }
+th.gantt, td.gantt { padding:0; overflow:visible; }
+.track { position:relative; height:26px; }
+.track.head { height:30px; }
+.track.foot { height:18px; }
+.track i { position:absolute; top:0; bottom:0; border-left:1px solid #e2e4e7; }
+.track i.today { border-left:2px dashed var(--blue); }
+.track i.cp { border-left:2px solid #111; }
+.track i.next { border-left:2px dotted #111; }
+.month { position:absolute; top:9px; transform:translateX(-50%); color:#fff; white-space:nowrap; }
+.bar { position:absolute; }
+.bar.plan { top:4px; height:6px; background:#b4bbc1; }
+.bar.fc { top:12px; height:10px; }
+.s-done { background:var(--green); } .bar.s-done { background:#7fbd8a; }
+.s-blocked { background:var(--red); } .s-late { background:var(--amber); }
+.s-progress { background:var(--blue); } .s-notstarted, .s-none { background:var(--slate); }
+.bar.s-scheduled { background:#111; }
+.slip { position:absolute; top:11px; z-index:1; padding:0 4px; font-size:10px; font-weight:bold; color:var(--red);
+  white-space:nowrap; background:rgba(255,255,255,.85); }
+.nodates { position:absolute; top:6px; left:6px; font-size:11px; color:#66727d; }
+tfoot td { padding:2px 6px; font-size:10px; font-style:italic; color:#66727d; }
+.mark { position:absolute; top:3px; font-size:9px; font-weight:bold; font-style:normal; color:#111; white-space:nowrap;
+  padding:0 4px; }
+.mark.today { color:var(--blue); transform:translateX(-100%); }
+.note { background:#e9f3fb; padding:10px 12px; margin:8px 0 0; line-height:1.45; }
+.note b { color:#005a9e; }
+footer { color:#66727d; border-top:1px solid #ddd; margin-top:20px; padding-top:10px; font-size:12px; }
+@media print { main { padding:0; } nav { display:none; } .table-wrap { overflow:visible; } }
+@media (max-width:900px) { .topline { display:block; } .label { display:inline-block; }
+  .strip, .lanes { flex-wrap:wrap; } .strip > div { flex-basis:30%; } .strip .condition { flex-basis:100%; }
+  .lanes .head { padding:8px 16px; } .lane { flex-basis:45%; } .panels { grid-template-columns:1fr; } }
+</style></head><body><main>
+<div class="topline"><div><h1>Concept view · MDP1 · M3 in simulation</h1><p class="subtitle">Mid-release checkpoint · SIL / HIL against the Tinaja site model</p></div><div class="label">HYPOTHETICAL · 6 Feb 2027</div></div>
+<div class="strip"><div><small>Release</small>MDP1 · ADT MDP1 + HEX CR</div><div><small>Checkpoint</small>M3 · Integrated in simulation</div><div><small>Target</small>19 Feb 2027</div><div><small>Next</small>M4 on machine · 10 Mar</div><div><small>T-minus</small>13 days</div><div class="condition c-red"><p><span>CONDITION</span>RED</p>
+<small>Schedule signal from Feature state and dates</small></div></div>
+<div class="panels"><div class="panel criteria"><h3>Exit criteria <span>· integrated sim run (CATSim + HIL)</span></h3><ol><li>Dispatch → on-board accept / refuse round trip ≤500 ms in SIL (Helios staging)</li><li>≥20 load-haul-dump-return scenario runs pass in CATSim with the HEX model</li><li>Mission validation blocks 100% of injected invalid missions (route, zone, slope)</li><li>A-Stop / E-Stop and RC takeover / handback pass on the HIL rig</li><li>Perception release candidate passes the SIL obstacle and HEX-position suite</li></ol></div><div class="panel dependencies open"><h3>Dependencies<span>1 LISTED</span></h3><div class="body"><div class="entry"><b>HIL rig (stop &amp; RC) back from rework</b><span class="detail">Need 9 Feb · forecast 16 Feb</span><span class="sub">Drives the red lane · Robotics TPM</span></div></div></div><div class="panel decisions open"><h3>Decisions<span>1 OPEN</span></h3><div class="body"><div class="entry"><b>Accept HIL evidence in place of on-machine for E-Stop at M3? #9000301</b><span class="detail">Active · target 11 Feb</span><span class="sub">Under A-Stop / E-Stop on HIL rig</span></div></div></div><div class="panel risks"><h3>Risks<span>1 · WATCH</span></h3><div class="body"><div class="entry"><b>Dump Epic (ATL-05) has no source Epic; scope thin #9000302</b><span class="detail">Owned</span><span class="sub">Under Predefined dump and return</span></div></div></div></div>
+<div class="lanes"><div class="head">Lane status</div><div class="lane l-green"><b>Plan, dispatch &amp; monitor</b><span class="cond">GREEN</span><small>1 of 3 controlling completed · rest on track</small></div><div class="lane l-amber"><b>Machine cycle</b><span class="cond">AMBER</span><small>1 of 4 controlling completed · 1 late (+6 d)</small></div><div class="lane l-red"><b>Stop, assist &amp; recovery</b><span class="cond">RED</span><small>0 of 2 controlling completed · 2 blocked</small></div><div class="lane l-green"><b>Simulation &amp; data</b><span class="cond">GREEN</span><small>1 of 1 completed</small></div></div>
+<div class="table-wrap"><table>
+<colgroup><col style="width:6%"><col style="width:29%"><col style="width:6%"><col style="width:3%">
+<col style="width:36%"><col style="width:8%"><col style="width:12%"></colgroup>
+<thead><tr><th>Lane</th><th>Feature · ADO</th><th>Epic</th><th>C</th>
+<th class="gantt"><div class="track head"><span class="month" style="left:12.81%">DEC 26</span><span class="month" style="left:38.43%">JAN 27</span><span class="month" style="left:62.81%">FEB</span><span class="month" style="left:87.19%">MAR</span></div></th><th>Forecast</th><th>Status</th></tr></thead>
+<tbody><tr><td class="lane-key">Plan</td><td class="feature">Dispatch &amp; ack orchestration (CAS) #1557051</td><td><span title="ATL-02 Mission Management">ATL-02</span></td><td class="c">C</td><td class="gantt"><div class="track"><i style="left:25.62%"></i><i style="left:51.24%"></i><i style="left:74.38%"></i><i class="today" style="left:55.37%"></i><i class="cp" style="left:66.12%"></i><i class="next" style="left:81.82%"></i><span class="bar plan" style="left:0.00%;width:50.41%"></span><span class="bar fc s-done" style="left:0.00%;width:48.76%"></span></div></td><td><span title="Completed">28 Jan</span></td><td class="status s-done" title="ADO state: Closed">COMPLETED</td></tr><tr><td class="lane-key">Plan</td><td class="feature">Mission validation: route, zone, slope #1545710</td><td><span title="ATL-02 Mission Management">ATL-02</span></td><td class="c">C</td><td class="gantt"><div class="track"><i style="left:25.62%"></i><i style="left:51.24%"></i><i style="left:74.38%"></i><i class="today" style="left:55.37%"></i><i class="cp" style="left:66.12%"></i><i class="next" style="left:81.82%"></i><span class="bar plan" style="left:5.79%;width:50.41%"></span><span class="bar fc s-progress" style="left:5.79%;width:50.41%"></span></div></td><td><span title="Forecast">6 Feb</span></td><td class="status s-progress" title="ADO state: In Progress">IN PROGRESS</td></tr><tr><td class="lane-key">Plan</td><td class="feature">Gateway auth &amp; MQTT (Helios) #9000201</td><td><span title="ATL-12 Platform Services &amp; Connectivity">ATL-12</span></td><td class="c">C</td><td class="gantt"><div class="track"><i style="left:25.62%"></i><i style="left:51.24%"></i><i style="left:74.38%"></i><i class="today" style="left:55.37%"></i><i class="cp" style="left:66.12%"></i><i class="next" style="left:81.82%"></i><span class="bar plan" style="left:28.93%;width:30.58%"></span><span class="bar fc s-progress" style="left:28.93%;width:30.58%"></span></div></td><td><span title="Forecast">10 Feb</span></td><td class="status s-progress" title="ADO state: In Progress">IN PROGRESS</td></tr><tr><td class="lane-key">Plan</td><td class="feature">Fleet monitoring live view #9000202</td><td><span title="ATL-06 Fleet Monitoring &amp; Supervision">ATL-06</span></td><td class="c">&middot;</td><td class="gantt"><div class="track"><i style="left:25.62%"></i><i style="left:51.24%"></i><i style="left:74.38%"></i><i class="today" style="left:55.37%"></i><i class="cp" style="left:66.12%"></i><i class="next" style="left:81.82%"></i><span class="bar plan" style="left:28.93%;width:33.06%"></span><span class="bar fc s-notstarted" style="left:28.93%;width:33.06%"></span></div></td><td><span title="Forecast">13 Feb</span></td><td class="status s-notstarted" title="ADO state: New">NOT STARTED</td></tr><tr><td class="lane-key">Cycle</td><td class="feature">HEX load-complete → ADT signal ≤1 s #9000203</td><td><span title="ATL-03 HEX–ADT Loading">ATL-03</span></td><td class="c">C</td><td class="gantt"><div class="track"><i style="left:25.62%"></i><i style="left:51.24%"></i><i style="left:74.38%"></i><i class="today" style="left:55.37%"></i><i class="cp" style="left:66.12%"></i><i class="next" style="left:81.82%"></i><span class="bar plan" style="left:10.74%;width:47.93%"></span><span class="bar fc s-late" style="left:10.74%;width:52.89%"></span><span class="slip" style="left:63.64%">+6 d</span></div></td><td><span title="Forecast">15 Feb</span></td><td class="status s-late" title="ADO state: In Progress">LATE</td></tr><tr><td class="lane-key">Cycle</td><td class="feature">Loaded haul on approved route #9000204</td><td><span title="ATL-04 Autonomous Haul &amp; Traffic">ATL-04</span></td><td class="c">C</td><td class="gantt"><div class="track"><i style="left:25.62%"></i><i style="left:51.24%"></i><i style="left:74.38%"></i><i class="today" style="left:55.37%"></i><i class="cp" style="left:66.12%"></i><i class="next" style="left:81.82%"></i><span class="bar plan" style="left:0.00%;width:50.41%"></span><span class="bar fc s-done" style="left:0.00%;width:50.41%"></span></div></td><td><span title="Completed">30 Jan</span></td><td class="status s-done" title="ADO state: Closed">COMPLETED</td></tr><tr><td class="lane-key">Cycle</td><td class="feature">Predefined dump and return #9000205</td><td><span title="ATL-05 Dump Operations">ATL-05</span></td><td class="c">C</td><td class="gantt"><div class="track"><i style="left:25.62%"></i><i style="left:51.24%"></i><i style="left:74.38%"></i><i class="today" style="left:55.37%"></i><i class="cp" style="left:66.12%"></i><i class="next" style="left:81.82%"></i><span class="bar plan" style="left:28.93%;width:33.06%"></span><span class="bar fc s-progress" style="left:28.93%;width:33.06%"></span></div></td><td><span title="Forecast">13 Feb</span></td><td class="status s-progress" title="ADO state: In Progress">IN PROGRESS</td></tr><tr><td class="lane-key">Cycle</td><td class="feature">Perception release candidate (SIL suite) #1544387</td><td><span title="ATL-10 On-Machine Autonomy &amp; Perception">ATL-10</span></td><td class="c">C</td><td class="gantt"><div class="track"><i style="left:25.62%"></i><i style="left:51.24%"></i><i style="left:74.38%"></i><i class="today" style="left:55.37%"></i><i class="cp" style="left:66.12%"></i><i class="next" style="left:81.82%"></i><span class="bar plan" style="left:0.00%;width:61.98%"></span><span class="bar fc s-progress" style="left:0.00%;width:61.98%"></span></div></td><td><span title="Forecast">13 Feb</span></td><td class="status s-progress" title="ADO state: In Progress">IN PROGRESS</td></tr><tr><td class="lane-key">Stop</td><td class="feature">A-Stop / E-Stop on HIL rig #9000206</td><td><span title="ATL-07 Safety, Stop &amp; Recovery">ATL-07</span></td><td class="c">C</td><td class="gantt"><div class="track"><i style="left:25.62%"></i><i style="left:51.24%"></i><i style="left:74.38%"></i><i class="today" style="left:55.37%"></i><i class="cp" style="left:66.12%"></i><i class="next" style="left:81.82%"></i><span class="bar plan" style="left:34.71%;width:24.79%"></span><span class="bar fc s-blocked" style="left:34.71%;width:30.58%"></span><span class="slip" style="left:65.29%">+7 d</span></div></td><td><span title="Forecast">17 Feb</span></td><td class="status s-blocked" title="ADO state: Blocked">BLOCKED</td></tr><tr><td class="lane-key">Stop</td><td class="feature">RC takeover and handback (HIL) #9000207</td><td><span title="ATL-08 Remote Operation">ATL-08</span></td><td class="c">C</td><td class="gantt"><div class="track"><i style="left:25.62%"></i><i style="left:51.24%"></i><i style="left:74.38%"></i><i class="today" style="left:55.37%"></i><i class="cp" style="left:66.12%"></i><i class="next" style="left:81.82%"></i><span class="bar plan" style="left:34.71%;width:26.45%"></span><span class="bar fc s-blocked" style="left:34.71%;width:31.40%"></span><span class="slip" style="left:66.12%">+6 d</span></div></td><td><span title="Forecast">18 Feb</span></td><td class="status s-blocked" title="ADO state: Blocked">BLOCKED</td></tr><tr><td class="lane-key">Sim</td><td class="feature">Tinaja digital twin + HEX model #9000208</td><td><span title="ATL-13 Simulation &amp; Digital Twin">ATL-13</span></td><td class="c">&middot;</td><td class="gantt"><div class="track"><i style="left:25.62%"></i><i style="left:51.24%"></i><i style="left:74.38%"></i><i class="today" style="left:55.37%"></i><i class="cp" style="left:66.12%"></i><i class="next" style="left:81.82%"></i><span class="bar plan" style="left:0.00%;width:46.28%"></span><span class="bar fc s-done" style="left:0.00%;width:44.63%"></span></div></td><td><span title="Completed">23 Jan</span></td><td class="status s-done" title="ADO state: Closed">COMPLETED</td></tr><tr><td class="lane-key">Val</td><td class="feature">M3 integrated sim run · Test Suite EC 1–5</td><td>&mdash;</td><td class="c">&middot;</td><td class="gantt"><div class="track"><i style="left:25.62%"></i><i style="left:51.24%"></i><i style="left:74.38%"></i><i class="today" style="left:55.37%"></i><i class="cp" style="left:66.12%"></i><i class="next" style="left:81.82%"></i><span class="bar fc s-scheduled" style="left:66.94%;width:0.80%"></span></div></td><td>19 Feb</td><td class="status s-none" title="Test results are not read from ADO">SCHEDULED</td></tr></tbody>
+<tfoot><tr><td colspan="4">Bars: plan, Start Date to Target Date (grey) vs forecast or completion (colour) · C = controlling Feature</td>
+<td class="gantt"><div class="track foot"><span class="mark today" style="left:55.37%">TODAY</span><span class="mark cp" style="left:66.12%">M3</span><span class="mark next" style="left:81.82%">M4</span></div></td><td colspan="2"></td></tr></tfoot>
+</table></div>
+<div class="note"><b>Where each part comes from:</b> ADO supplies the Features under each lane's Epics (child Epics are stepped over), their state, Start Date and Target Date, and the open Decision and Risk work items beneath them. Forecast dates are the P85 dates from ADO_Forecast.py, run as of 6 Feb 2027; a Feature with no child work items has no forecast and shows its Target Date. The definition file supplies the checkpoint, its target, the lanes, the exit criteria, the dependencies and the validation row. Status, slip, lane status and condition are computed here. Condition is a schedule signal only: RED when a controlling Feature (or any Feature, in a lane that has none marked) is blocked or is due after the M3 target, AMBER when one is late or has no dates, otherwise GREEN; a lane with no Features leaves the checkpoint NOT ASSESSED. Exit criteria evidence, dependencies, decisions and risks do not set it. Features left out: 1 with another Milestone value.</div>
+<footer>Source: Azure DevOps Analytics WorkItems. This is a static snapshot; regenerate to refresh.</footer>
+</main></body></html>
